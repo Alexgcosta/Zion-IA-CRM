@@ -1,0 +1,74 @@
+{
+  "name": "Nós de Integração CRM para o n8n do Cloudfy Space",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "http://SEU_DOMINIO_OU_NGROK:3000/api/leads/by-phone/={{ $json.phone || $json.from || $json.remoteJid }}",
+        "options": {}
+      },
+      "id": "crm-lookup-lead",
+      "name": "CRM: 1. Consultar Contexto",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        200,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://SEU_DOMINIO_OU_NGROK:3000/api/webhooks/agent-chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $json.phone }}\",\n  \"name\": \"{{ $json.name || 'Cliente WhatsApp' }}\",\n  \"sender\": \"cliente\",\n  \"message\": \"{{ $json.message || $json.body }}\",\n  \"intent\": \"atendimento\",\n  \"ai_sentiment\": \"positivo\"\n}",
+        "options": {}
+      },
+      "id": "crm-save-chat",
+      "name": "CRM: 2. Salvar Transcrição",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        450,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://SEU_DOMINIO_OU_NGROK:3000/api/webhooks/calendar-booked",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $json.phone }}\",\n  \"name\": \"{{ $json.name }}\",\n  \"google_event_id\": \"{{ $json.id || $json.eventId }}\",\n  \"summary\": \"{{ $json.summary || 'Consulta Agendada' }}\",\n  \"start_time\": \"{{ $json.start?.dateTime || $json.startTime }}\",\n  \"end_time\": \"{{ $json.end?.dateTime || $json.endTime }}\",\n  \"meet_link\": \"{{ $json.hangoutLink || $json.meetLink }}\",\n  \"notes\": \"Agendado pelo agente de IA no Google Calendar\"\n}",
+        "options": {}
+      },
+      "id": "crm-calendar-booked",
+      "name": "CRM: 3. Consulta Agendada no Google Agenda",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://SEU_DOMINIO_OU_NGROK:3000/api/webhooks/calendar-reschedule",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"phone\": \"{{ $json.phone }}\",\n  \"google_event_id\": \"{{ $json.id || $json.eventId }}\",\n  \"new_start_time\": \"{{ $json.newStartTime }}\",\n  \"reason\": \"Remarcação solicitada pelo cliente\"\n}",
+        "options": {}
+      },
+      "id": "crm-calendar-reschedule",
+      "name": "CRM: 4. Consulta Remarcada no Google Agenda",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        400
+      ]
+    }
+  ],
+  "connections": {}
+}

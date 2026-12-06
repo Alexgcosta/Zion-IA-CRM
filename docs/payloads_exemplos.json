@@ -1,0 +1,54 @@
+{
+  "webhook_calendar_booked": {
+    "url": "http://localhost:3000/api/webhooks/calendar-booked",
+    "method": "POST",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "phone": "5511999998888",
+      "name": "João da Silva",
+      "email": "joao.silva@empresa.com",
+      "google_event_id": "gcal_event_99887766",
+      "summary": "Demonstração Cloudfy Space - João da Silva",
+      "start_time": "2026-11-29 14:00:00",
+      "end_time": "2026-11-29 14:45:00",
+      "meet_link": "https://meet.google.com/xyz-abcd-efg",
+      "deal_value": 4500,
+      "notes": "Cliente quer integrar WhatsApp e Google Calendar para clínica médica."
+    }
+  },
+  "webhook_calendar_reschedule": {
+    "url": "http://localhost:3000/api/webhooks/calendar-reschedule",
+    "method": "POST",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "phone": "5511999998888",
+      "new_start_time": "2026-11-30 10:00:00",
+      "new_end_time": "2026-11-30 10:45:00",
+      "reason": "Cliente solicitou alteração para sexta-feira de manhã."
+    }
+  },
+  "webhook_agent_chat": {
+    "url": "http://localhost:3000/api/webhooks/agent-chat",
+    "method": "POST",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "phone": "5511999998888",
+      "name": "João da Silva",
+      "sender": "cliente",
+      "message": "Tenho muito interesse no plano Pro para 5 atendentes.",
+      "intent": "interesse_compra",
+      "ai_sentiment": "positivo",
+      "ai_summary": "Lead tem 5 atendentes e quer automatizar agendamentos. Orçamento compatível com o plano Pro."
+    }
+  },
+  "lookup_lead_context": {
+    "url": "http://localhost:3000/api/leads/by-phone/5511988881001",
+    "method": "GET"
+  }
+}

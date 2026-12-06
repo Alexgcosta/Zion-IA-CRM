@@ -1,0 +1,32 @@
+{
+  "name": "zion-ia-saas",
+  "version": "2.0.0",
+  "description": "ZION IA — Plataforma SaaS Multiempresa de Atendimento, Vendas e CRM",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-integration.js",
+    "bootstrap": "node scripts/bootstrap-master.js",
+    "clean-production": "node scripts/clean-production.js"
+  },
+  "keywords": [
+    "saas",
+    "crm",
+    "multi-tenant",
+    "zion-ia",
+    "whatsapp",
+    "google-calendar",
+    "sales-funnel"
+  ],
+  "author": "ZION IA Enterprise",
+  "license": "Proprietary",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

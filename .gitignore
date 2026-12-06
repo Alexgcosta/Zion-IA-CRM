@@ -1,0 +1,33 @@
+# Node dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# Database & SQLite files
+*.sqlite
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+db/crm.sqlite*
+
+# Binaries & OS files
+*.exe
+*.dll
+*.so
+*.dylib
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Temporary test/scratch files
+test-write.js
+scratch/
