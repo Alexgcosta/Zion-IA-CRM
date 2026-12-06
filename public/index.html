@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZION IA — Plataforma SaaS de Atendimento, Vendas & CRM</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            zion: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+              dark: '#090d16',
+              card: '#0f172a'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col font-sans antialiased overflow-x-hidden selection:bg-cyan-500 selection:text-white">
+
+  <!-- ======================================================== -->
+  <!-- 1. TELA DE AUTENTICAÇÃO (LOGIN & RECUPERAÇÃO DE SENHA)  -->
+  <!-- ======================================================== -->
+  <section id="auth-screen" class="min-h-screen flex items-center justify-center p-4 relative z-50 bg-[#090d16]">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-cyan-950/30 via-slate-900/50 to-transparent pointer-events-none"></div>
+
+    <div class="w-full max-w-md relative z-10">
+      <!-- Logo ZION IA -->
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-500 via-indigo-600 to-emerald-400 p-0.5 shadow-xl shadow-cyan-500/10 mb-4">
+          <div class="w-full h-full bg-[#090d16] rounded-[14px] flex items-center justify-center">
+            <span class="text-2xl font-black bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">Z</span>
+          </div>
+        </div>
+        <h1 class="text-2xl font-black tracking-tight text-white flex items-center justify-center gap-2">
+          ZION <span class="text-cyan-400">IA</span>
+        </h1>
+        <p class="text-xs text-slate-400 mt-1">Plataforma SaaS Multiempresa de Atendimento & Vendas</p>
+      </div>
+
+      <!-- Card de Login -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-7 shadow-2xl backdrop-blur-xl space-y-5">
+        <div id="login-header">
+          <h2 class="text-base font-bold text-white">Acesse seu ambiente</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Entre com seu e-mail e senha cadastrados</p>
+        </div>
+
+        <!-- Formulário de Login -->
+        <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4 text-xs">
+          <div>
+            <label class="block text-slate-300 font-medium mb-1.5">E-mail corporativo</label>
+            <div class="relative">
+              <i class="fa-regular fa-envelope absolute left-3.5 top-3 text-slate-500"></i>
+              <input type="email" id="login-email" required placeholder="seu.email@empresa.com"
+                     class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-3.5 py-2.5 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500 transition-colors">
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-slate-300 font-medium">Senha de acesso</label>
+              <button type="button" onclick="toggleForgotPasswordModal(true)" class="text-[11px] text-cyan-400 hover:text-cyan-300 transition-colors">
+                Esqueceu a senha?
+              </button>
+            </div>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-500"></i>
+              <input type="password" id="login-password" required placeholder="••••••••"
+                     class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-3.5 py-2.5 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500 transition-colors">
+            </div>
+          </div>
+
+          <div id="login-error-msg" class="hidden p-3 rounded-xl bg-rose-950/60 border border-rose-800/80 text-rose-300 text-[11px] flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i>
+            <span id="login-error-text">Credenciais inválidas.</span>
+          </div>
+
+          <button type="submit" id="login-submit-btn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-semibold shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2 active:scale-98">
+            <span>Entrar no ZION IA</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
+        </form>
+
+        <div class="pt-2 border-t border-slate-800/80 text-center text-[11px] text-slate-500">
+          ZION IA — Multi-Tenant Architecture & Enterprise Security
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== -->
+  <!-- 2. PAINEL PRINCIPAL (APÓS LOGIN: MASTER OU CLIENTE)      -->
+  <!-- ======================================================== -->
+  <div id="app-screen" class="min-h-screen flex flex-col hidden">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40 px-6 py-2.5 flex items-center justify-between shadow-lg">
+      <div class="flex items-center space-x-5">
+        <!-- Logo -->
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="goToHomeTab()">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 p-0.5 shadow-md flex items-center justify-center">
+            <div class="w-full h-full bg-[#090d16] rounded-[10px] flex items-center justify-center">
+              <span class="text-base font-black text-cyan-400">Z</span>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="font-bold text-base tracking-tight text-white">ZION <span class="text-cyan-400">IA</span></span>
+              <!-- Segment or Master Badge -->
+              <span id="header-context-badge" class="px-2 py-0.5 text-[10px] font-semibold bg-cyan-950 text-cyan-300 border border-cyan-800/60 rounded-full">
+                SaaS
+              </span>
+            </div>
+            <p id="header-org-name" class="text-[11px] text-slate-400 font-medium">Carregando ambiente...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (Muda dinamicamente para Master Admin ou Empresa) -->
+      <nav id="header-nav-tabs" class="hidden md:flex items-center bg-slate-950/80 p-1 rounded-xl border border-slate-800 text-xs">
+        <!-- Injetado dinamicamente via JS de acordo com a role do usuário -->
+      </nav>
+
+      <!-- User Profile & Actions -->
+      <div class="flex items-center space-x-3">
+        <!-- Quick Action: Novo Lead (apenas no modo tenant) -->
+        <button id="btn-quick-new-lead" onclick="openNewLeadModal()" class="hidden bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow transition-all flex items-center gap-1.5 active:scale-95">
+          <i class="fa-solid fa-plus text-[10px]"></i> Novo Lead
+        </button>
+
+        <!-- User Dropdown Menu -->
+        <div class="flex items-center gap-2 pl-2 border-l border-slate-800">
+          <div class="w-7 h-7 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-xs text-cyan-300" id="header-user-avatar">
+            U
+          </div>
+          <div class="hidden lg:block text-left text-xs leading-tight">
+            <div class="font-semibold text-slate-200" id="header-user-name">Usuário</div>
+            <div class="text-[10px] text-slate-400" id="header-user-role">Role</div>
+          </div>
+          <button onclick="handleLogout()" title="Sair da conta" class="p-2 text-slate-400 hover:text-rose-400 hover:bg-slate-800/60 rounded-lg transition-colors ml-1">
+            <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sub-Navbar Mobile -->
+    <div id="mobile-nav-tabs" class="md:hidden flex overflow-x-auto bg-slate-900 border-b border-slate-800 p-2 gap-1.5 text-xs">
+      <!-- Injetado dinamicamente -->
+    </div>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-1 p-6 relative flex flex-col">
+
+      <!-- ======================================================== -->
+      <!-- VIEW: MASTER ADMIN (EXCLUSIVA PARA DONO DO SAAS)        -->
+      <!-- ======================================================== -->
+      <section id="view-master-admin" class="tab-content hidden flex-1 flex flex-col space-y-6 max-w-7xl mx-auto w-full">
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-shield-halved text-cyan-400"></i> Painel do Administrador Master ZION IA
+            </h2>
+            <p class="text-xs text-slate-400">Controle global de empresas cadastradas, contas ativas e métricas operacionais</p>
+          </div>
+          <button onclick="openNewCompanyModal()" class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-lg shadow-cyan-600/20 transition-all flex items-center gap-2">
+            <i class="fa-solid fa-building-circle-plus"></i> Cadastrar Nova Empresa
+          </button>
+        </div>
+
+        <!-- Master KPI Overview -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl shadow-sm">
+            <span class="text-[11px] text-slate-400 uppercase font-semibold">Total de Empresas</span>
+            <div class="flex items-baseline justify-between mt-2">
+              <span id="master-total-orgs" class="text-2xl font-bold text-white">0</span>
+              <span class="text-xs text-cyan-400 font-medium"><i class="fa-solid fa-building"></i> Multi-Tenant</span>
+            </div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl shadow-sm">
+            <span class="text-[11px] text-slate-400 uppercase font-semibold">Empresas Ativas</span>
+            <div class="flex items-baseline justify-between mt-2">
+              <span id="master-active-orgs" class="text-2xl font-bold text-emerald-400">0</span>
+              <span class="text-xs text-emerald-300 font-medium">Operando</span>
+            </div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl shadow-sm">
+            <span class="text-[11px] text-slate-400 uppercase font-semibold">Total de Usuários</span>
+            <div class="flex items-baseline justify-between mt-2">
+              <span id="master-total-users" class="text-2xl font-bold text-indigo-400">0</span>
+              <span class="text-xs text-slate-400 font-medium">Contas criadas</span>
+            </div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl shadow-sm">
+            <span class="text-[11px] text-slate-400 uppercase font-semibold">Total de Leads Gerados</span>
+            <div class="flex items-baseline justify-between mt-2">
+              <span id="master-total-leads" class="text-2xl font-bold text-cyan-400">0</span>
+              <span class="text-xs text-slate-400 font-medium">No ecossistema</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabela de Empresas Cadastradas -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="font-bold text-sm text-white flex items-center gap-2">
+              <i class="fa-solid fa-buildings text-cyan-400"></i> Empresas Clientes
+            </h3>
+            <span class="text-xs text-slate-400" id="master-orgs-count">0 empresas</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead class="bg-slate-950/60 text-slate-400 uppercase font-semibold">
+                <tr>
+                  <th class="p-3">Empresa</th>
+                  <th class="p-3">Segmento</th>
+                  <th class="p-3 text-center">Usuários</th>
+                  <th class="p-3 text-center">Leads</th>
+                  <th class="p-3">Webhook Slug</th>
+                  <th class="p-3 text-center">Status</th>
+                  <th class="p-3 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="master-orgs-tbody" class="divide-y divide-slate-800/60">
+                <!-- Injetado dinamicamente -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Logs de Auditoria Global -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="font-bold text-sm text-white flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-indigo-400"></i> Auditoria Operacional do SaaS
+            </h3>
+            <span class="text-xs text-slate-400">Atividades recentes</span>
+          </div>
+          <div class="overflow-x-auto max-h-60 overflow-y-auto">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead class="bg-slate-950/60 text-slate-400 uppercase font-semibold">
+                <tr>
+                  <th class="p-3">Data / Hora</th>
+                  <th class="p-3">Ação</th>
+                  <th class="p-3">Empresa</th>
+                  <th class="p-3">Detalhes</th>
+                </tr>
+              </thead>
+              <tbody id="master-audit-tbody" class="divide-y divide-slate-800/60">
+                <!-- Injetado dinamicamente -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- VIEW 1: FUNIL DE VENDAS (KANBAN DA EMPRESA)             -->
+      <!-- ======================================================== -->
+      <section id="view-kanban" class="tab-content flex-1 flex flex-col space-y-4">
+        <!-- Funnel Stats Header -->
+        <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-4 rounded-xl border border-slate-800 backdrop-blur-sm">
+          <div class="flex flex-wrap items-center gap-6">
+            <div class="flex items-center gap-3">
+              <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Total de Leads:</span>
+              <span id="kanban-total-leads" class="text-xl font-bold text-white">0</span>
+            </div>
+            <div class="h-5 w-px bg-slate-800 hidden sm:block"></div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Valor em Negociação:</span>
+              <span id="kanban-pipeline-value" class="text-xl font-bold text-emerald-400">R$ 0,00</span>
+            </div>
+          </div>
+
+          <!-- Filter and Search -->
+          <div class="flex items-center gap-3">
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-slate-400"></i>
+              <input type="text" id="kanban-search" oninput="filterKanban()" placeholder="Buscar lead..." 
+                     class="bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500 w-44 sm:w-60">
+            </div>
+            <select id="kanban-filter-tag" onchange="filterKanban()" class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-cyan-500">
+              <option value="all">Todas as Tags</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Kanban Board -->
+        <div class="flex-1 overflow-x-auto pb-4">
+          <div class="flex gap-4 min-w-[1550px] items-start h-[calc(100vh-215px)]">
+
+            <!-- 1. Novo Lead -->
+            <div class="kanban-col flex-1 flex flex-col bg-slate-900/60 border border-slate-800/80 rounded-xl max-h-full" data-status="novo_lead">
+              <div class="p-3 border-b border-slate-800 flex items-center justify-between bg-slate-900/90 rounded-t-xl">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                  <span class="font-semibold text-xs text-slate-200 tracking-wide uppercase">1. Novo Lead</span>
+                </div>
+                <span id="count-novo_lead" class="text-xs bg-slate-800 text-slate-300 font-bold px-2 py-0.5 rounded-full">0</span>
+              </div>
+              <div id="col-novo_lead" class="cards-container p-2.5 flex-1 overflow-y-auto space-y-2.5" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'novo_lead')"></div>
+            </div>
+
+            <!-- 2. Qualificado -->
+            <div class="kanban-col flex-1 flex flex-col bg-slate-900/60 border border-slate-800/80 rounded-xl max-h-full" data-status="qualificado">
+              <div class="p-3 border-b border-slate-800 flex items-center justify-between bg-slate-900/90 rounded-t-xl">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>
+                  <span class="font-semibold text-xs text-slate-200 tracking-wide uppercase">2. Qualificado</span>
+                </div>
+                <span id="count-qualificado" class="text-xs bg-slate-800 text-slate-300 font-bold px-2 py-0.5 rounded-full">0</span>
+              </div>
+              <div id="col-qualificado" class="cards-container p-2.5 flex-1 overflow-y-auto space-y-2.5" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'qualificado')"></div>
+            </div>
+
+            <!-- 3. Horários Enviados -->
+            <div class="kanban-col flex-1 flex flex-col bg-slate-900/60 border border-slate-800/80 rounded-xl max-h-full" data-status="agendamento_solicitado">
+              <div class="p-3 border-b border-slate-800 flex items-center justify-between bg-slate-900/90 rounded-t-xl">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                  <span class="font-semibold text-xs text-slate-200 tracking-wide uppercase">3. Horários Enviados</span>
+                </div>
+                <span id="count-agendamento_solicitado" class="text-xs bg-slate-800 text-slate-300 font-bold px-2 py-0.5 rounded-full">0</span>
+              </div>
+              <div id="col-agendamento_solicitado" class="cards-container p-2.5 flex-1 overflow-y-auto space-y-2.5" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'agendamento_solicitado')"></div>
+            </div>
+
+            <!-- 4. Google Agenda -->
+            <div class="kanban-col flex-1 flex flex-col bg-slate-900/60 border border-slate-800/80 rounded-xl max-h-full ring-1 ring-emerald-500/20" data-status="consulta_agendada">
+              <div class="p-3 border-b border-slate-800 flex items-center justify-between bg-emerald-950/20 rounded-t-xl">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  <span class="font-semibold text-xs text-emerald-300 tracking-wide uppercase flex items-center gap-1.5">
+                    <i class="fa-regular fa-calendar-check"></i> 4. Google Agenda
+                  </span>
+                </div>
+                <span id="count-consulta_agendada" class="text-xs bg-emerald-900/60 text-emerald-300 font-bold px-2 py-0.5 rounded-full border border-emerald-700/40">0</span>
+              </div>
+              <div id="col-consulta_agendada" class="cards-container p-2.5 flex-1 overflow-y-auto space-y-2.5" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'consulta_agendada')"></div>
+            </div>
+
+            <!-- 5. Compareceu / Proposta -->
+            <div class="kanban-col flex-1 flex flex-col bg-slate-900/60 border border-slate-800/80 rounded-xl max-h-full" data-status="compareceu">
+              <div class="p-3 border-b border-slate-800 flex items-center justify-between bg-slate-900/90 rounded-t-xl">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                  <span class="font-semibold text-xs text-slate-200 tracking-wide uppercase">5. Compareceu / Proposta</span>
+                </div>
+                <span id="count-compareceu" class="text-xs bg-slate-800 text-slate-300 font-bold px-2 py-0.5 rounded-full">0</span>
+              </div>
+              <div id="col-compareceu" class="cards-container p-2.5 flex-1 overflow-y-auto space-y-2.5" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'compareceu')"></div>
+            </div>
+
+            <!-- 6. Venda Fechada -->
+            <div class="kanban-col flex-1 flex flex-col bg-slate-900/60 border border-slate-800/80 rounded-xl max-h-full ring-1 ring-purple-500/20" data-status="fechado">
+              <div class="p-3 border-b border-slate-800 flex items-center justify-between bg-purple-950/20 rounded-t-xl">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+                  <span class="font-semibold text-xs text-purple-300 tracking-wide uppercase flex items-center gap-1.5">
+                    <i class="fa-solid fa-trophy text-amber-400"></i> 6. Venda Fechada
+                  </span>
+                </div>
+                <span id="count-fechado" class="text-xs bg-purple-900/60 text-purple-300 font-bold px-2 py-0.5 rounded-full border border-purple-700/40">0</span>
+              </div>
+              <div id="col-fechado" class="cards-container p-2.5 flex-1 overflow-y-auto space-y-2.5" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'fechado')"></div>
+            </div>
+
+            <!-- 7. Perdido -->
+            <div class="kanban-col flex-1 flex flex-col bg-slate-900/60 border border-slate-800/80 rounded-xl max-h-full opacity-80" data-status="perdido">
+              <div class="p-3 border-b border-slate-800 flex items-center justify-between bg-slate-900/90 rounded-t-xl">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                  <span class="font-semibold text-xs text-slate-300 tracking-wide uppercase">7. Perdido</span>
+                </div>
+                <span id="count-perdido" class="text-xs bg-slate-800 text-slate-300 font-bold px-2 py-0.5 rounded-full">0</span>
+              </div>
+              <div id="col-perdido" class="cards-container p-2.5 flex-1 overflow-y-auto space-y-2.5" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'perdido')"></div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- VIEW 2: TAREFAS E ATIVIDADES                             -->
+      <!-- ======================================================== -->
+      <section id="view-tasks" class="tab-content hidden flex-1 flex flex-col space-y-6 max-w-6xl mx-auto w-full">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-cyan-400"></i> Gestão de Tarefas & Atividades
+            </h2>
+            <p class="text-xs text-slate-400">Organize tarefas da equipe comercial e acompanhamento dos leads</p>
+          </div>
+          <button onclick="openNewTaskModal()" class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow transition-all flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i> Nova Tarefa
+          </button>
+        </div>
+
+        <!-- Lista de Tarefas -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div class="flex items-center gap-3">
+              <button onclick="filterTasks('todas')" class="task-tab-btn active text-xs font-semibold text-cyan-400 px-3 py-1 rounded-lg bg-slate-800">Todas</button>
+              <button onclick="filterTasks('pendente')" class="task-tab-btn text-xs font-medium text-slate-400 hover:text-white px-3 py-1 rounded-lg">Pendentes</button>
+              <button onclick="filterTasks('concluida')" class="task-tab-btn text-xs font-medium text-slate-400 hover:text-white px-3 py-1 rounded-lg">Concluídas</button>
+            </div>
+            <span class="text-xs text-slate-400" id="tasks-count-label">0 tarefas</span>
+          </div>
+
+          <div id="tasks-list-container" class="space-y-2.5">
+            <!-- Injetado dinamicamente -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- VIEW 3: GOOGLE AGENDA (CONSULTAS)                       -->
+      <!-- ======================================================== -->
+      <section id="view-calendar" class="tab-content hidden flex-1 flex flex-col space-y-6 max-w-6xl mx-auto w-full">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-regular fa-calendar-check text-emerald-400"></i> Consultas no Google Agenda
+            </h2>
+            <p class="text-xs text-slate-400">Sincronização de reuniões agendadas pela IA e links do Google Meet</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead class="bg-slate-950/60 text-slate-400 uppercase font-semibold">
+                <tr>
+                  <th class="p-3">Cliente / Lead</th>
+                  <th class="p-3">Assunto</th>
+                  <th class="p-3">Data & Horário</th>
+                  <th class="p-3">Google Meet</th>
+                  <th class="p-3 text-center">Status</th>
+                  <th class="p-3 text-center">Remarcações</th>
+                  <th class="p-3 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="appointments-tbody" class="divide-y divide-slate-800/60">
+                <!-- Injetado dinamicamente com empty state -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- VIEW 4: RÉGUAS DE FLOWUP                                -->
+      <!-- ======================================================== -->
+      <section id="view-flowup" class="tab-content hidden flex-1 flex flex-col space-y-6 max-w-6xl mx-auto w-full">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-arrows-spin text-purple-400"></i> Réguas de Flowup Inteligente
+          </h2>
+          <p class="text-xs text-slate-400">Automações pré-configuradas para confirmação pré-reunião e recuperação de No-Show</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="flowups-cards-grid">
+          <!-- Injetado dinamicamente -->
+        </div>
+
+        <!-- Logs de Flowup -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="font-bold text-xs text-slate-200 uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-paper-plane text-purple-400"></i> Histórico de Disparos de Flowup
+            </h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead class="bg-slate-950/60 text-slate-400 uppercase font-semibold">
+                <tr>
+                  <th class="p-3">Destinatário</th>
+                  <th class="p-3">Telefone</th>
+                  <th class="p-3">Régua</th>
+                  <th class="p-3">Mensagem</th>
+                  <th class="p-3">Data / Hora</th>
+                  <th class="p-3 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody id="flowup-logs-tbody" class="divide-y divide-slate-800/60">
+                <!-- Injetado dinamicamente com empty state -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- VIEW 5: GESTÃO DE EQUIPE DA EMPRESA                     -->
+      <!-- ======================================================== -->
+      <section id="view-team" class="tab-content hidden flex-1 flex flex-col space-y-6 max-w-5xl mx-auto w-full">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-users text-cyan-400"></i> Usuários & Colaboradores da Empresa
+            </h2>
+            <p class="text-xs text-slate-400">Gerencie a equipe que tem acesso ao painel da sua empresa</p>
+          </div>
+          <button id="btn-add-collaborator" onclick="openNewCollaboratorModal()" class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow transition-all flex items-center gap-2">
+            <i class="fa-solid fa-user-plus"></i> Convidar Colaborador
+          </button>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead class="bg-slate-950/60 text-slate-400 uppercase font-semibold">
+                <tr>
+                  <th class="p-3">Nome</th>
+                  <th class="p-3">E-mail</th>
+                  <th class="p-3">Nível de Acesso</th>
+                  <th class="p-3 text-center">Status</th>
+                  <th class="p-3 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="team-users-tbody" class="divide-y divide-slate-800/60">
+                <!-- Injetado dinamicamente -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- VIEW 6: WEBHOOKS & WORKFLOW (N8N / WHATSAPP)            -->
+      <!-- ======================================================== -->
+      <section id="view-webhooks" class="tab-content hidden flex-1 flex flex-col space-y-6 max-w-6xl mx-auto w-full">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-bolt text-amber-400"></i> Central de Integração ZION IA & Webhooks
+          </h2>
+          <p class="text-xs text-slate-400">Endpoints exclusivos da sua empresa para conectar no n8n, Evolution API e Google Calendar</p>
+        </div>
+
+        <!-- Endpoints da Empresa -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 text-xs font-bold rounded bg-cyan-950 text-cyan-400 border border-cyan-800">POST</span>
+              <span class="text-xs text-slate-400 font-mono" id="wh-endpoint-chat">/api/webhooks/{slug}/agent-chat</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">Entrada de Lead & Transcrição (WhatsApp)</h4>
+            <p class="text-xs text-slate-400">Recebe as mensagens trocadas com o cliente e cria/atualiza o lead no funil.</p>
+          </div>
+
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-950 text-emerald-400 border border-emerald-800">POST</span>
+              <span class="text-xs text-slate-400 font-mono" id="wh-endpoint-booked">/api/webhooks/{slug}/calendar-booked</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">Consulta Marcada no Google Agenda</h4>
+            <p class="text-xs text-slate-400">Move o lead automaticamente para a etapa Google Agenda e salva a sala do Meet.</p>
+          </div>
+
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-950 text-amber-400 border border-amber-800">POST</span>
+              <span class="text-xs text-slate-400 font-mono" id="wh-endpoint-reschedule">/api/webhooks/{slug}/calendar-reschedule</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">Consulta Remarcada no Google Agenda</h4>
+            <p class="text-xs text-slate-400">Atualiza data/horário e incrementa o contador de remarcações.</p>
+          </div>
+
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 text-xs font-bold rounded bg-indigo-950 text-indigo-400 border border-indigo-800">GET</span>
+              <span class="text-xs text-slate-400 font-mono" id="wh-endpoint-context">/api/webhooks/{slug}/lead-context/:phone</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">Consulta de Contexto para a IA</h4>
+            <p class="text-xs text-slate-400">Permite que o agente consulte histórico e agendamentos antes de responder.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- VIEW 7: MÉTRICAS DA EMPRESA                             -->
+      <!-- ======================================================== -->
+      <section id="view-metrics" class="tab-content hidden flex-1 flex flex-col space-y-6 max-w-6xl mx-auto w-full">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-chart-pie text-cyan-400"></i> Indicadores da Empresa
+          </h2>
+          <p class="text-xs text-slate-400">Desempenho real de atendimento, agendamentos e faturamento</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl shadow-sm">
+            <span class="text-[11px] text-slate-400 uppercase font-semibold">Total de Leads</span>
+            <div class="flex items-baseline justify-between mt-2">
+              <span id="metric-total-leads" class="text-2xl font-bold text-white">0</span>
+              <span class="text-xs text-cyan-400 font-medium"><i class="fa-solid fa-users"></i> Real</span>
+            </div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl shadow-sm">
+            <span class="text-[11px] text-slate-400 uppercase font-semibold">Consultas Google Agenda</span>
+            <div class="flex items-baseline justify-between mt-2">
+              <span id="metric-total-appts" class="text-2xl font-bold text-emerald-400">0</span>
+              <span class="text-xs text-emerald-300 font-medium">Marcadas</span>
+            </div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl shadow-sm">
+            <span class="text-[11px] text-slate-400 uppercase font-semibold">Tarefas Pendentes</span>
+            <div class="flex items-baseline justify-between mt-2">
+              <span id="metric-pending-tasks" class="text-2xl font-bold text-amber-400">0</span>
+              <span class="text-xs text-amber-300 font-medium">A fazer</span>
+            </div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl shadow-sm">
+            <span class="text-[11px] text-slate-400 uppercase font-semibold">Faturamento Fechado</span>
+            <div class="flex items-baseline justify-between mt-2">
+              <span id="metric-revenue" class="text-2xl font-bold text-purple-400">R$ 0,00</span>
+              <span class="text-xs text-purple-300 font-medium">Vendas Ganhas</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Funnel Breakdown Bars -->
+        <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-xl shadow space-y-4">
+          <h3 class="font-bold text-sm text-white">Volume de Leads por Etapa</h3>
+          <div id="metrics-funnel-breakdown" class="space-y-3">
+            <!-- Injetado dinamicamente com empty state -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: RECUPERAÇÃO DE SENHA                             -->
+  <!-- ======================================================== -->
+  <div id="modal-forgot-password" class="fixed inset-0 z-50 overflow-y-auto hidden">
+    <div class="flex items-center justify-center min-h-screen px-4">
+      <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="toggleForgotPasswordModal(false)"></div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 relative shadow-2xl z-10 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 class="font-bold text-sm text-white flex items-center gap-2">
+            <i class="fa-solid fa-key text-cyan-400"></i> Recuperação de Senha ZION IA
+          </h3>
+          <button onclick="toggleForgotPasswordModal(false)" class="text-slate-400 hover:text-white">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Passo 1: Solicitar Token -->
+        <form id="form-forgot-request" onsubmit="handleForgotRequest(event)" class="space-y-3 text-xs">
+          <p class="text-slate-400">Informe seu e-mail cadastrado para gerar o código de recuperação:</p>
+          <input type="email" id="forgot-email" required placeholder="seu.email@empresa.com" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+          <button type="submit" class="w-full py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-semibold rounded-xl shadow transition-all">
+            Solicitar Redefinição
+          </button>
+        </form>
+
+        <!-- Passo 2: Redefinir com Token -->
+        <form id="form-forgot-reset" onsubmit="handleForgotReset(event)" class="space-y-3 text-xs hidden border-t border-slate-800 pt-3">
+          <p class="text-emerald-400 font-semibold">Código gerado com sucesso!</p>
+          <div>
+            <label class="block text-slate-300 mb-1">Código / Token de Recuperação</label>
+            <input type="text" id="reset-token" required placeholder="Cole o token recebido" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 font-mono text-xs focus:outline-none focus:border-cyan-500">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Nova Senha (mínimo 6 caracteres)</label>
+            <input type="password" id="reset-new-password" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+          </div>
+          <button type="submit" class="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl shadow transition-all">
+            Salvar Nova Senha
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: ALTERAÇÃO OBRIGATÓRIA DE SENHA (PRIMEIRO LOGIN)   -->
+  <!-- ======================================================== -->
+  <div id="modal-force-change-password" class="fixed inset-0 z-50 overflow-y-auto hidden">
+    <div class="flex items-center justify-center min-h-screen px-4">
+      <div class="fixed inset-0 bg-black/80 backdrop-blur-md"></div>
+      <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-6 relative shadow-2xl z-10 space-y-4">
+        <div class="flex items-center space-x-3 border-b border-slate-800 pb-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+            <i class="fa-solid fa-shield-halved text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm text-white">Alteração Obrigatória de Senha</h3>
+            <p class="text-[11px] text-amber-400 font-medium">Primeiro acesso detectado</p>
+          </div>
+        </div>
+
+        <div class="p-3 bg-amber-950/40 border border-amber-800/50 rounded-xl text-xs text-amber-200/90 leading-relaxed space-y-1">
+          <p class="font-semibold text-amber-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-triangle-exclamation"></i> Segurança do ZION IA
+          </p>
+          <p>
+            Por motivos de proteção da sua conta Master e dos dados de sua empresa, você deve substituir a senha provisória inicial (<span class="font-mono text-amber-300">123456</span>) por uma nova senha forte antes de continuar.
+          </p>
+        </div>
+
+        <form id="form-force-change-password" onsubmit="handleForceChangePassword(event)" class="space-y-3.5 text-xs">
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Nova Senha (mínimo 6 caracteres) *</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-500"></i>
+              <input type="password" id="force-new-password" required minlength="6" placeholder="Digite sua nova senha segura"
+                     class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-3.5 py-2.5 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Confirme a Nova Senha *</label>
+            <div class="relative">
+              <i class="fa-solid fa-check-double absolute left-3.5 top-3 text-slate-500"></i>
+              <input type="password" id="force-confirm-password" required minlength="6" placeholder="Repita a nova senha"
+                     class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-3.5 py-2.5 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500">
+            </div>
+          </div>
+
+          <div id="force-pwd-error-msg" class="hidden p-3 rounded-xl bg-rose-950/60 border border-rose-800/80 text-rose-300 text-[11px] flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i>
+            <span id="force-pwd-error-text">As senhas não conferem.</span>
+          </div>
+
+          <button type="submit" id="force-pwd-submit-btn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-cyan-500 hover:from-amber-400 hover:to-cyan-400 text-slate-950 font-bold shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-2 active:scale-98">
+            <i class="fa-solid fa-key"></i>
+            <span>Salvar Nova Senha e Continuar</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: CADASTRAR NOVA EMPRESA (MASTER ADMIN)            -->
+  <!-- ======================================================== -->
+  <div id="modal-new-company" class="fixed inset-0 z-50 overflow-y-auto hidden">
+    <div class="flex items-center justify-center min-h-screen px-4">
+      <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeNewCompanyModal()"></div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 relative shadow-2xl z-10 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 class="font-bold text-sm text-white flex items-center gap-2">
+            <i class="fa-solid fa-building-circle-plus text-cyan-400"></i> Cadastrar Nova Empresa Cliente
+          </h3>
+          <button onclick="closeNewCompanyModal()" class="text-slate-400 hover:text-white">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form id="form-new-company" onsubmit="handleCreateCompany(event)" class="space-y-3.5 text-xs">
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Nome da Empresa *</label>
+            <input type="text" id="nc-name" required placeholder="Ex: Clínica Bella Estética ou Imobiliária Prime" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-300 font-medium mb-1">Segmento de Mercado *</label>
+              <select id="nc-segment" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+                <option value="estetica">Estética / Clínicas</option>
+                <option value="imobiliaria">Imobiliária / Corretores</option>
+                <option value="geral">Geral / Vendas</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-300 font-medium mb-1">Nome do Proprietário *</label>
+              <input type="text" id="nc-owner-name" required placeholder="Ex: Dra. Mariana Costa" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-300 font-medium mb-1">E-mail do Proprietário *</label>
+              <input type="email" id="nc-owner-email" required placeholder="mariana@clinica.com.br" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+            </div>
+            <div>
+              <label class="block text-slate-300 font-medium mb-1">Senha Inicial de Acesso *</label>
+              <input type="password" id="nc-owner-password" required placeholder="Senha forte (mín. 6)" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
+            <button type="button" onclick="closeNewCompanyModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl">Cancelar</button>
+            <button type="submit" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-semibold rounded-xl shadow">Criar Empresa</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: CONVIDAR COLABORADOR                             -->
+  <!-- ======================================================== -->
+  <div id="modal-new-collaborator" class="fixed inset-0 z-50 overflow-y-auto hidden">
+    <div class="flex items-center justify-center min-h-screen px-4">
+      <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeNewCollaboratorModal()"></div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 relative shadow-2xl z-10 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 class="font-bold text-sm text-white flex items-center gap-2">
+            <i class="fa-solid fa-user-plus text-cyan-400"></i> Adicionar Colaborador à Equipe
+          </h3>
+          <button onclick="closeNewCollaboratorModal()" class="text-slate-400 hover:text-white">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form id="form-new-collaborator" onsubmit="handleCreateCollaborator(event)" class="space-y-3.5 text-xs">
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Nome Completo *</label>
+            <input type="text" id="ncol-name" required placeholder="Ex: Roberto Ferreira" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">E-mail de Acesso *</label>
+            <input type="email" id="ncol-email" required placeholder="roberto@empresa.com" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Senha Inicial *</label>
+            <input type="password" id="ncol-password" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Perfil de Acesso</label>
+            <select id="ncol-role" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+              <option value="collaborator">Colaborador (Atendimento e Vendas)</option>
+              <option value="company_owner">Proprietário / Gerente</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
+            <button type="button" onclick="closeNewCollaboratorModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl">Cancelar</button>
+            <button type="submit" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-semibold rounded-xl shadow">Adicionar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: NOVA TAREFA                                      -->
+  <!-- ======================================================== -->
+  <div id="modal-new-task" class="fixed inset-0 z-50 overflow-y-auto hidden">
+    <div class="flex items-center justify-center min-h-screen px-4">
+      <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeNewTaskModal()"></div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 relative shadow-2xl z-10 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 class="font-bold text-sm text-white flex items-center gap-2">
+            <i class="fa-solid fa-list-check text-cyan-400"></i> Criar Nova Tarefa
+          </h3>
+          <button onclick="closeNewTaskModal()" class="text-slate-400 hover:text-white">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form id="form-new-task" onsubmit="handleCreateTask(event)" class="space-y-3.5 text-xs">
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Título da Tarefa *</label>
+            <input type="text" id="nt-title" required placeholder="Ex: Ligar para confirmar interesse na proposta" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Descrição</label>
+            <textarea id="nt-desc" rows="2" placeholder="Detalhes da atividade..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-300 font-medium mb-1">Prioridade</label>
+              <select id="nt-priority" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+                <option value="baixa">Baixa</option>
+                <option value="media" selected>Média</option>
+                <option value="alta">Alta (Urgente)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-300 font-medium mb-1">Data Limite</label>
+              <input type="date" id="nt-due" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
+            <button type="button" onclick="closeNewTaskModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl">Cancelar</button>
+            <button type="submit" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-semibold rounded-xl shadow">Salvar Tarefa</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: NOVO LEAD MANUAL                                 -->
+  <!-- ======================================================== -->
+  <div id="modal-new-lead" class="fixed inset-0 z-50 overflow-y-auto hidden">
+    <div class="flex items-center justify-center min-h-screen px-4">
+      <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeNewLeadModal()"></div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 relative shadow-2xl z-10 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 class="font-bold text-sm text-white flex items-center gap-2">
+            <i class="fa-solid fa-user-plus text-cyan-400"></i> Cadastrar Novo Lead
+          </h3>
+          <button onclick="closeNewLeadModal()" class="text-slate-400 hover:text-white">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form id="form-new-lead" onsubmit="handleCreateLead(event)" class="space-y-3.5 text-xs">
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Nome Completo *</label>
+            <input type="text" id="nl-name" required placeholder="Ex: Felipe Mendes" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">WhatsApp / Telefone (com DDD) *</label>
+            <input type="text" id="nl-phone" required placeholder="Ex: 5511999998888" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-300 font-medium mb-1">Etapa Inicial</label>
+              <select id="nl-status" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+                <option value="novo_lead">1. Novo Lead</option>
+                <option value="qualificado">2. Qualificado</option>
+                <option value="agendamento_solicitado">3. Horários Enviados</option>
+                <option value="consulta_agendada">4. Google Agenda</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-300 font-medium mb-1">Valor do Deal (R$)</label>
+              <input type="number" id="nl-value" placeholder="3500" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
+            <button type="button" onclick="closeNewLeadModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl">Cancelar</button>
+            <button type="submit" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-semibold rounded-xl shadow">Cadastrar Lead</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- DRAWER 360° DO LEAD (SLIDE OVER)                         -->
+  <!-- ======================================================== -->
+  <div id="lead-drawer" class="fixed inset-0 z-50 overflow-hidden hidden">
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity" onclick="closeLeadDrawer()"></div>
+
+    <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
+      <div class="w-screen max-w-2xl bg-slate-900 border-l border-slate-800 shadow-2xl flex flex-col">
+        <!-- Header -->
+        <div class="p-5 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center font-bold text-white text-sm" id="drawer-avatar">
+              LD
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-bold text-white leading-tight" id="drawer-lead-name">Nome do Lead</h3>
+                <span id="drawer-sentiment-badge" class="px-2 py-0.5 text-[10px] rounded-full font-semibold bg-cyan-950 text-cyan-300 border border-cyan-800">Positivo</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5 flex items-center gap-2">
+                <span id="drawer-phone">5511999999999</span>
+                <span>•</span>
+                <span id="drawer-origin">WhatsApp</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-2">
+            <a id="drawer-whatsapp-btn" href="#" target="_blank" class="p-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs flex items-center gap-1.5 font-medium transition-all">
+              <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
+            </a>
+            <button onclick="deleteCurrentLead()" title="Excluir Lead" class="p-2 rounded-xl bg-rose-950/40 hover:bg-rose-950 text-rose-400 border border-rose-800/40 text-xs">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+            <button onclick="closeLeadDrawer()" class="p-2 text-slate-400 hover:text-white rounded-xl">
+              <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Content -->
+        <div class="flex-1 overflow-y-auto p-5 space-y-5">
+          <!-- Status & Deal Value -->
+          <div class="grid grid-cols-2 gap-4 bg-slate-950/60 p-4 rounded-xl border border-slate-800">
+            <div>
+              <label class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block mb-1">Etapa no Funil</label>
+              <select id="drawer-status-select" onchange="changeDrawerLeadStatus()" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+                <option value="novo_lead">1. Novo Lead</option>
+                <option value="qualificado">2. Qualificado</option>
+                <option value="agendamento_solicitado">3. Horários Enviados</option>
+                <option value="consulta_agendada">4. Google Agenda</option>
+                <option value="compareceu">5. Compareceu / Proposta</option>
+                <option value="fechado">6. Venda Fechada</option>
+                <option value="perdido">7. Perdido</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block mb-1">Valor do Negócio</label>
+              <div class="relative">
+                <span class="absolute left-3 top-1.5 text-xs text-slate-500">R$</span>
+                <input type="number" id="drawer-deal-value" onchange="updateDrawerLeadValue()" class="w-full bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500" value="0">
+              </div>
+            </div>
+          </div>
+
+          <!-- Google Calendar Card -->
+          <div id="drawer-calendar-box" class="hidden bg-emerald-950/20 border border-emerald-800/40 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                <i class="fa-regular fa-calendar-check"></i> Consulta no Google Agenda
+              </span>
+              <span id="drawer-appt-status-badge" class="text-[10px] px-2 py-0.5 rounded font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">
+                Agendado
+              </span>
+            </div>
+            <div class="space-y-1 text-xs text-slate-300" id="drawer-appt-details"></div>
+            <div class="flex items-center gap-2 pt-2 border-t border-emerald-800/30">
+              <a id="drawer-meet-link" href="#" target="_blank" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-video"></i> Entrar no Google Meet
+              </a>
+            </div>
+          </div>
+
+          <!-- AI Executive Summary -->
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2">
+            <h4 class="font-bold text-xs text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-brain"></i> Resumo & Diagnóstico da IA
+            </h4>
+            <p id="drawer-ai-summary" class="text-xs text-slate-300 leading-relaxed italic bg-slate-900/60 p-3 rounded-lg border border-slate-800">
+              "Sem resumo da IA registrado."
+            </p>
+          </div>
+
+          <!-- Conversation Transcripts -->
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-xs text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-comments text-cyan-400"></i> Histórico de Mensagens (WhatsApp)
+            </h4>
+            <div id="drawer-chat-bubbles" class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3 max-h-64 overflow-y-auto">
+              <!-- Mensagens -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2"></div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
